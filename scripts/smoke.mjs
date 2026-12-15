@@ -6,6 +6,9 @@ import { createServer } from 'node:net'
 import { setTimeout } from 'node:timers/promises'
 
 const require = createRequire(import.meta.url)
+const { images } = require('../next.config.js')
+assert.equal(images.dangerouslyAllowSVG, false, 'SVG optimization stays disabled')
+
 const securityHeaders = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',

@@ -1,5 +1,59 @@
 # Security Remediation Plan
 
+## December 13, 2026 update
+
+Authenticated GitHub checks found 12 open Dependabot alerts against `v2.0` at
+`a9ec76c`, the commit also recorded by Vercel's latest GitHub Production
+deployment. The starting application tree on `codex/night-notebook` matches
+that commit. The local npm audit also flagged Zod and additional advisory
+coverage for the affected tooling packages.
+
+| Priority | Finding | Local remediation |
+| --- | --- | --- |
+| Immediate | Nine Next.js alerts (#138–146), including two critical findings and one high severity finding | Pin Next.js and its lint config to 16.5.1. Disable SVG image optimization and keep the site's SVG branding served as static files. |
+| This pass | Two `cross-spawn` alerts (#147, #149), one `minimatch` alert (#148), and additional tooling advisories from npm | Resolve `cross-spawn` 7.1.2, `minimatch` 11.0.13 through `typescript-eslint`, and Zod 4.6.7 in the lockfile. The older `minimatch` 3.1.5 used by other lint packages is outside the open alert's range. |
+| This pass | Expired CI exception for a withdrawn Braces advisory | Remove the exception and require a complete online audit with zero findings at all severities. |
+
+1. Validate the lockfile with a clean install, production and full audits, lint,
+   a production build, and smoke tests on both server entry points. Check the
+   homepage and legacy route layouts at phone and desktop widths. Verify
+   images, video playback, the NASA legend and both Mapbox experiences.
+2. Review a Vercel preview with production-equivalent Mapbox configuration.
+   After approval, integrate into `v2.0`, confirm the Vercel deployment serves
+   that SHA, and recheck Dependabot after GitHub rescans the default branch.
+3. Review the announced December 15 Next.js security release when it ships
+   and apply the patched 16.5.x version with the same checks. Keep the full
+   audit in CI and review whether GitHub's security update PRs are enabled.
+4. Confirm whether the separate GitHub Pages URL is still used. Pages is
+   enabled, its latest three workflow runs failed, and its public URL returned
+   404. Review that workflow independently to preserve any secondary deployment
+   the site still needs.
+5. Test a report-only Content Security Policy in preview before enforcing one.
+   The live homepage already has HSTS and the four application security headers.
+   Exercise Mapbox frames and workers, the YouTube thumbnails, and local media
+   under the candidate policy. Compare the preview's loading and responsiveness
+   with production before promoting any policy change.
+
+ESLint 9 is end of support. The current React, import, and JSX accessibility
+plugin peer ranges still stop at ESLint 9. Revisit the lint stack once compatible
+releases are available.
+
+Local validation passed for the clean install, full and production audits (zero
+known findings), audit-policy tests, lint, dependency tree, production build,
+and both server smoke suites. Headless Chrome passed at 320px and 1280px on the
+homepage, Meal Prep, and NASA, including the carousel, static SVG branding,
+gameplay playback, and the mobile NASA legend. The smoke suite covered all four
+routes. The interactive `/cfagis` map and NASA's externally hosted map content
+still need a Vercel preview check with production-equivalent configuration.
+This pass has not been deployed.
+
+[Dependabot alerts](https://github.com/nswagg/nswagg-nextjs/security/dependabot) ·
+[Next.js 16.5.1](https://github.com/vercel/next.js/releases/tag/v16.5.1) ·
+[Withdrawn Braces advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) ·
+[December security release notice](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026)
+
+## Historical plan
+
 ## Purpose
 
 Track discovery, decisions, and verification for the Dependabot remediation work. This document intentionally separates the Next.js 16 major upgrade from remaining dependency fixes.
